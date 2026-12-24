@@ -1,0 +1,22 @@
+{
+  "AppName": "Cinema Intro Picker",
+  "Slug": "Cinema-Intro-Picker",
+  "EntryScript": "src\\Cinema-Intro-Picker.ps1",
+  "Icon": "assets\\Cinema-Intro-Picker.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for choosing which cinema intros play before films in Plex, Emby and Jellyfin",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Cinema-Intro-Picker.ps1": "src\\Cinema-Intro-Picker.ps1",
+      "New-CinemaIntroPickerShortcut.ps1": "src\\New-CinemaIntroPickerShortcut.ps1",
+      "Cinema Intro Picker.cmd": "release\\Cinema Intro Picker.cmd",
+      "assets\\Cinema-Intro-Picker.ico": "assets\\Cinema-Intro-Picker.ico",
+      "assets\\Cinema-Intro-Picker.png": "assets\\Cinema-Intro-Picker.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-CinemaIntroPickerShortcut.ps1"
+  }
+}

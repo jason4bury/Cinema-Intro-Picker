@@ -38,7 +38,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Cinema Intro Picker v<version>".
 $script:AppName     = 'Cinema Intro Picker'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for choosing which cinema intros play before films in Plex, Emby and Jellyfin'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Cinema-Intro-Picker'
@@ -1657,6 +1657,7 @@ Nothing changes on a server until you click Send to servers. Your intro files ar
 - The switch turns an intro on or off. Only intros that are on are sent.
 - The round button plays the intro in your usual video player. Nothing plays unless you click it.
 - The Christmas button marks a Christmas intro (see Christmas). Names like Christmas, Xmas, Santa or snow are marked for you the first time; click to change it.
+- Right-click a card > Show in File Explorer opens the intros folder with that video picked out.
 ## Finding intros
 - Search finds intros by name. Clear (or Esc) empties the box.
 - Show: All, On, Off or Christmas.
@@ -1667,7 +1668,7 @@ Nothing changes on a server until you click Send to servers. Your intro files ar
 - A video with the same name as one already there is left out: nothing is ever copied over a file.
 - Commas and semicolons are taken out of the copies' names (Plex can't take them).
 ## Removing an intro
-1. Right-click its card > Remove.
+1. Right-click its card > Remove (to the Recycle Bin).
 2. Say yes. The file goes to the Recycle Bin, so you can get it back.
 - The servers keep what was sent last until you send again.
 ## Before each film play
@@ -1680,10 +1681,10 @@ Nothing changes on a server until you click Send to servers. Your intro files ar
 ## Christmas intros only in December
 1. Mark your Christmas intros with the Christmas button on their cards.
 2. Tick "Christmas ones only in December".
-3. Choose what happens in December: only the Christmas ones, or the Christmas ones and the rest.
+3. Choose what happens in December: "In December, only the Christmas ones", or "In December, the Christmas ones and the rest".
 - The rest of the year, the Christmas intros are left out.
 ## Send again when December starts and ends
-The servers only know what you sent last. So send again on 1 December (to start the Christmas ones) and in January (to go back). A banner at the top reminds you, with a Send now button.
+The servers only know what you sent last. So send again on 1 December (to start the Christmas ones) and in January (to go back). A banner at the top reminds you, with a Send now button. Not now hides the banner until you next start the app.
 ## Let it send by itself
 1. Tick "Send by itself when December starts and ends".
 2. Say yes when it asks. It makes a Windows scheduled task.

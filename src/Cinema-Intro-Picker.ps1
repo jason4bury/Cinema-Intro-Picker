@@ -38,7 +38,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Cinema Intro Picker v<version>".
 $script:AppName     = 'Cinema Intro Picker'
-$script:AppVersion  = '1.03'
+$script:AppVersion  = '1.04'
 $script:Description = 'PowerShell/WPF tool for choosing which cinema intros play before films in Plex, Emby and Jellyfin'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Cinema-Intro-Picker'
@@ -1219,10 +1219,10 @@ $tint = if ($script:Dark) {
     @{ Accent = $script:FillColour; Select = (Get-Mix $script:AccentColour '#FFFFFF' 0.22); Hover = (Get-Mix $script:AccentColour '#FFFFFF' 0.08); Band = (Get-Mix $script:AccentColour '#FFFFFF' 0.04) }
 }
 $script:Palette = if ($script:Dark) {
-    @{ Page = '#14110E'; Card = '#1E1915'; Line = '#3A322B'; Ink = '#F5EFE9'; Soft = '#CBBFB3'; AccentInk = '#FFFFFF'
+    @{ Page = '#14110E'; Card = '#1E1915'; Line = '#3A322B'; ScrollThumb = '#3A322B'; Ink = '#F5EFE9'; Soft = '#CBBFB3'; AccentInk = '#FFFFFF'
        Field = '#110E0B'; Good = '#5CC79A'; Warn = '#E8B04E'; Bad = '#F07178'; Holly = '#C0392B'; Shade = '#0A0807' }
 } else {
-    @{ Page = '#F6F1EB'; Card = '#FFFFFF'; Line = '#E2D6C9'; Ink = '#1A140E'; Soft = '#594F46'; AccentInk = '#FFFFFF'
+    @{ Page = '#F6F1EB'; Card = '#FFFFFF'; Line = '#E2D6C9'; ScrollThumb = '#91867C'; Ink = '#1A140E'; Soft = '#594F46'; AccentInk = '#FFFFFF'
        Field = '#FFFFFF'; Good = '#1F7A4D'; Warn = '#9A5B00'; Bad = '#B3261E'; Holly = '#B3261E'; Shade = '#2A221C' }
 }
 foreach ($k in $tint.Keys) { $script:Palette[$k] = $tint[$k] }
@@ -1294,7 +1294,7 @@ $script:Styles = @'
     </Style>
     <Style x:Key="BuThumb" TargetType="Thumb">
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
-        <Border x:Name="T" CornerRadius="4" Background="{Line}"/>
+        <Border x:Name="T" CornerRadius="4" Background="{ScrollThumb}"/>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="T" Property="Background" Value="{Soft}"/></Trigger>
           <Trigger Property="IsDragging" Value="True"><Setter TargetName="T" Property="Background" Value="{Accent}"/></Trigger>

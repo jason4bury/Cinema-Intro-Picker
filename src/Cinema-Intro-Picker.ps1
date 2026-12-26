@@ -38,7 +38,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Cinema Intro Picker v<version>".
 $script:AppName     = 'Cinema Intro Picker'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for choosing which cinema intros play before films in Plex, Emby and Jellyfin'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Cinema-Intro-Picker'
@@ -853,10 +853,14 @@ function Invoke-Server {
     if ($Name -eq 'Plex') { $h['X-Plex-Token'] = $Secret; $h['X-Plex-Product'] = $script:AppName; $h['X-Plex-Client-Identifier'] = $script:AppId }
     elseif ($Name -eq 'Jellyfin') { $h['Authorization'] = "MediaBrowser Client=`"$script:AppName`", Device=`"Windows`", DeviceId=`"$script:AppId`", Version=`"$script:AppVersion`", Token=`"$Secret`"" }
     else { $h['X-Emby-Token'] = $Secret }
-    $a = @{ Uri = $uri; Method = $Method; Headers = $h; TimeoutSec = 10; UseBasicParsing = $true }
+    $a = @{ Uri = $uri; Method = $Method; Headers = $h; TimeoutSec = 15; UseBasicParsing = $true }
     if ($null -ne $Body) { $a.Body = [Text.Encoding]::UTF8.GetBytes([string]$Body); $a.ContentType = 'application/json' }
     try { return Invoke-RestMethod @a }
     catch {
+        if ($_.Exception -is [Net.WebException] -and $_.Exception.Status -eq [Net.WebExceptionStatus]::Timeout) {
+            Write-AppLog "$Name didn't answer within 15 seconds: $Method $Url$Path ($($_.Exception.Message))"
+            throw "$Name didn't answer within 15 seconds. Check that $Name is on and its address in Settings is right, then try again."
+        }
         $code = try { [int]$_.Exception.Response.StatusCode } catch { 0 }
         if ($code -eq 401 -or $code -eq 403) { throw "$Name said no: the $(@($script:Servers | Where-Object { $_.Name -eq $Name })[0].SecretName) isn't right ($code)." }
         if ($code) { throw "$Name answered with an error ($code) for $Path." }
@@ -1704,6 +1708,7 @@ The servers only know what you sent last. So send again on 1 December (to start 
 ## Nothing is playing?
 - Read the server's line under Servers, and click Test in Settings: both say what's wrong.
 - Then see "Not working?" on that server's page.
+- If a server doesn't answer within 15 seconds, the app stops waiting and says so.
 === Plex
 ## What you need
 - Plex Media Server. Plex Pass may be needed for pre-roll videos.

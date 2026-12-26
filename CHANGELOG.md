@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.02] - 2026-12-26
+
+### Changed
+- **Time limit**: if Plex, Emby or Jellyfin doesn't answer within 15 seconds (was 10), Test and Send stop waiting and say so in plain words ("... didn't answer within 15 seconds. Check that it's on and its address in Settings is right, then try again."). The details go in the log. Help says so too.
+
 ## [1.01] - 2026-12-25
 
 ### Changed

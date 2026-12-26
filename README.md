@@ -6,7 +6,7 @@
 
 Choose which cinema intros play before your films in Plex, Emby and Jellyfin, and keep the Christmas ones for December.
 
-![Version](https://img.shields.io/badge/version-v1.02-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Cinema-Intro-Picker)
+![Version](https://img.shields.io/badge/version-v1.03-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Cinema-Intro-Picker)
 
 ## ✨ Features
 
@@ -42,7 +42,7 @@ Cinema Intro Picker is a PowerShell/WPF app for Windows. It shows the intro vide
 
 ## 📦 Installation
 
-1. Download `Cinema-Intro-Picker-v1.02.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Cinema-Intro-Picker-v1.03.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Cinema Intro Picker.cmd** in the unzipped folder. It makes a **Cinema Intro Picker** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed (the December scheduled task is only made if you tick it). The shortcut runs the script with PowerShell's execution policy bypassed for that run only.

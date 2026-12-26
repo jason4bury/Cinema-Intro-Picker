@@ -38,7 +38,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Cinema Intro Picker v<version>".
 $script:AppName     = 'Cinema Intro Picker'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for choosing which cinema intros play before films in Plex, Emby and Jellyfin'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Cinema-Intro-Picker'
@@ -403,7 +403,7 @@ namespace Cip {
         public static string Unprotect(string kept) {
             if (string.IsNullOrEmpty(kept)) return "";
             try { return Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(kept), null, DataProtectionScope.CurrentUser)); }
-            catch (Exception) { return ""; }
+            catch (Exception) { return ""; /* saved on another PC or Windows account: treated as not saved */ }
         }
     }
 
@@ -451,12 +451,12 @@ namespace Cip {
             try {
                 foreach (Intro i in Items.ToArray()) {
                     if (Cancel) break;
-                    try { if (i.Seconds <= 0) { double s = Duration(i.Path); if (s > 0) i.Seconds = s; } } catch (Exception) { }
+                    try { if (i.Seconds <= 0) { double s = Duration(i.Path); if (s > 0) i.Seconds = s; } } catch (Exception) { /* no length: shown without one */ }
                     try {
                         string t = ThumbFile(i);
                         if (!File.Exists(t)) MakeThumb(i, t);
                         if (File.Exists(t)) i.ThumbPath = t;
-                    } catch (Exception) { }
+                    } catch (Exception) { /* no thumbnail: shown without one */ }
                     Done++;
                 }
             } finally { Finished = true; }
@@ -478,7 +478,7 @@ namespace Cip {
                 psi.UseShellExecute = false; psi.CreateNoWindow = true; psi.RedirectStandardError = true; psi.RedirectStandardOutput = true;
                 using (Process p = Process.Start(psi)) {
                     p.StandardError.ReadToEndAsync(); p.StandardOutput.ReadToEndAsync();
-                    if (!p.WaitForExit(30000)) { try { p.Kill(); } catch (Exception) { } }
+                    if (!p.WaitForExit(30000)) { try { p.Kill(); } catch (Exception) { /* it ended by itself meanwhile */ } }
                 }
                 if (File.Exists(target) && new FileInfo(target).Length > 0) return;
             }
@@ -540,7 +540,7 @@ namespace Cip {
                         if (File.Exists(Targets[n])) { File.Delete(part); Failed.Add(System.IO.Path.GetFileName(Targets[n]) + ": a file with that name is already there"); continue; }
                         File.Move(part, Targets[n]);
                     } catch (Exception e) {
-                        try { if (File.Exists(part)) File.Delete(part); } catch (Exception) { }
+                        try { if (File.Exists(part)) File.Delete(part); } catch (Exception) { /* best effort: a part file left behind does no harm */ }
                         Failed.Add(System.IO.Path.GetFileName(Sources[n]) + ": " + e.Message);
                     }
                 }
@@ -728,7 +728,7 @@ function Get-UncPath([string]$Path) {
         } else {
             $d = Get-PSDrive -Name $letter -PSProvider FileSystem -ErrorAction SilentlyContinue
             if ($d -and [string]$d.DisplayRoot -like '\\*') { $root = [string]$d.DisplayRoot }
-            if (-not $root) { try { $root = [string](Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='${letter}:'" -ErrorAction Stop).ProviderName } catch { $root = '' } }
+            if (-not $root) { try { $root = [string](Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='${letter}:'" -ErrorAction Stop).ProviderName } catch { $root = '' <# not a network drive #> } }
         }
         $script:UncCache[$letter] = $root.TrimEnd('\')
     }
@@ -739,7 +739,7 @@ function Get-UncPath([string]$Path) {
 
 function Test-LocalHost([string]$Url) {
     if ($script:TestMode -and $env:CIP_TEST_REMOTE) { return $false }   # tests: the fake servers play "another computer"
-    try { $h = ([Uri]$(if ($Url -match '^https?://') { $Url } else { "http://$Url" })).Host } catch { return $false }
+    try { $h = ([Uri]$(if ($Url -match '^https?://') { $Url } else { "http://$Url" })).Host } catch { return $false }   # not a web address: not this PC
     return $h -in 'localhost', '127.0.0.1', '::1', '[::1]', $env:COMPUTERNAME, "$env:COMPUTERNAME.local"
 }
 
@@ -824,7 +824,7 @@ function Get-MappingSuggestion {
 
 function Test-ShareFolder([string]$Unc) {
     if ($script:TestMode) { return @([string]$env:CIP_TEST_SHAREDIRS -split ';') -contains $Unc }
-    try { return [IO.Directory]::Exists($Unc) } catch { return $false }
+    try { return [IO.Directory]::Exists($Unc) } catch { return $false }   # can't be reached: treated as not there
 }
 
 function Test-NeedsMapping {
@@ -835,7 +835,7 @@ function Test-NeedsMapping {
     $a = @{ Name = $Name; PcPath = $script:Settings.Folder }
     if ($FromBoxes) { $a.PcStart = $PcStart; $a.ServerStart = $ServerStart; $a.FromBoxes = $true }
     if (-not (Test-WindowsPath (Get-ServerPathFor @a))) { return $false }
-    try { $libs = @(Get-ServerLibraryPaths $Name -Url $Url -Secret $Secret) } catch { return $false }
+    try { $libs = @(Get-ServerLibraryPaths $Name -Url $Url -Secret $Secret) } catch { Write-AppLog "Couldn't read $Name's library folders: $($_.Exception.Message)"; return $false }
     return [bool]@($libs | Where-Object { $_.StartsWith('/') }).Count
 }
 
@@ -861,7 +861,7 @@ function Invoke-Server {
             Write-AppLog "$Name didn't answer within 15 seconds: $Method $Url$Path ($($_.Exception.Message))"
             throw "$Name didn't answer within 15 seconds. Check that $Name is on and its address in Settings is right, then try again."
         }
-        $code = try { [int]$_.Exception.Response.StatusCode } catch { 0 }
+        $code = try { [int]$_.Exception.Response.StatusCode } catch { 0 }   # no web status: not a web error
         if ($code -eq 401 -or $code -eq 403) { throw "$Name said no: the $(@($script:Servers | Where-Object { $_.Name -eq $Name })[0].SecretName) isn't right ($code)." }
         if ($code) { throw "$Name answered with an error ($code) for $Path." }
         throw "Couldn't reach $Name at ${Url}: $($_.Exception.Message)"
@@ -916,7 +916,7 @@ function Get-PlexTrailerNote {
             return "Cinema Trailers is off in $which, so the intros won't play anywhere yet. Switch it on in each library you want (Help: Plex)."
         }
         return "Cinema Trailers is on in $($on.Count) of $($libs.Count) video libraries ($($on -join ', ')), so the intros only play there (Help: Plex)."
-    } catch { return '' }
+    } catch { Write-AppLog "Couldn't check Plex's Cinema Trailers setting: $($_.Exception.Message)"; return '' }
 }
 
 function Get-PlexNow {
@@ -1201,7 +1201,7 @@ function Test-DarkLook {
         'Light' { return $false }
         default {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }   # no Windows look setting to read: use the light look
         }
     }
 }
@@ -2545,7 +2545,7 @@ function Add-Intros([string[]]$Paths) {
                else { [void](Show-AppMessage "Every video chosen has the same name as one in the intros folder already, so nothing was copied:`n`n$list"); $false }
         if (-not $go) { return }
     }
-    $free = try { (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($folder))).AvailableFreeSpace } catch { -1 }
+    $free = try { (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($folder))).AvailableFreeSpace } catch { -1 }   # free space unknown: not checked
     if ($free -ge 0 -and $job.Total -gt $free) { [void](Show-AppMessage "There isn't room in the intros folder's drive: they need $([Cip.Text]::Size($job.Total)) and $([Cip.Text]::Size($free)) is free."); return }
     $script:CopyJob = $job
     $job.Start()
@@ -2653,7 +2653,7 @@ function Invoke-Send {
     foreach ($srv in $on) {
         $cfg = $script:Settings[$srv.Name]
         if (Test-NeedsMapping $srv.Name) {
-            $sug = try { Get-MappingSuggestion $srv.Name $script:Settings.Folder } catch { '' }
+            $sug = try { Get-MappingSuggestion $srv.Name $script:Settings.Folder } catch { Write-AppLog "Couldn't work out a suggested path for $($srv.Name): $($_.Exception.Message)"; '' }
             if ($sug) {
                 $go = Show-AppMessage "$($srv.Name) is on another computer, so it can't play the intros by this PC's name for the folder:`n$($script:Settings.Folder)`n`nFrom its own libraries, $($srv.Name) sees that folder as:`n$sug`n`nUse that?" -YesText 'Use it and send' -AltText 'Open Settings' -NoText 'Cancel'
                 if ($script:MsgChoice -eq 'alt') { Show-Settings; return }
